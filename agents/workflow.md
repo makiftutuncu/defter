@@ -7,6 +7,13 @@ Keep the product and design spec in the issue body. Include the goal, scope,
 and testable acceptance criteria. Update the issue when decisions change.
 Link to it from other places instead of copying the spec.
 
+Start with one parent issue per feature area. Record decisions and open
+questions there. When work is ready to plan, split it into small sub-issues
+with their own acceptance criteria.
+
+Use GitHub milestones for release scope. Assign an issue to a version only
+when its scope is agreed. Leave unscheduled work without a milestone.
+
 ## Keep the board current
 
 The manager updates the issue's Status field on the board as work changes.

@@ -1,6 +1,6 @@
 # Defter
 
-Defter aims to support everything people can do with a physical notebook.
+Read the [product vision](PRODUCT.md) before making product decisions.
 Keep all Defter apps in this [repository](https://github.com/makiftutuncu/defter).
 
 ## Language
