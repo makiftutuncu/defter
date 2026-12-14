@@ -5,6 +5,9 @@ keep the user informed until the task is complete or blocked.
 
 - Give each agent the issue link, its role file, its scope, and the expected result.
   Share decisions in English. Bring open questions to the user in Turkish.
+- The user has final approval. After verification, leave changes for review
+  unless the user has explicitly requested a commit, a push, or both for this work.
+  Never grant that approval on the user's behalf.
 - Ask the [product manager](product-manager.md) to clarify the issue and its
   acceptance criteria.
 - Ask the [designer](designer.md) to plan the UI and UX, maintain the design

@@ -13,11 +13,17 @@ Keep all Defter apps in this [repository](https://github.com/makiftutuncu/defter
 ## Working principles
 
 - The main session acts as the [manager](agents/manager.md).
+- Do not commit or push by default. Only the user can approve these actions.
+  Approval applies only to the work and actions named. Permission to commit
+  does not include permission to push. This applies to every agent.
 - If anything is unclear or undecided, ask the user through the manager.
   Do not guess.
 - Work in small steps you can check. Keep things simple (KISS).
   Build only what the task needs (YAGNI).
 - Follow the [development workflow](agents/workflow.md) and your role instructions.
+- Record each decision that affects the architecture in a Markdown architecture
+  decision record (ADR) under [docs/adr](docs/adr/). Check relevant ADRs before
+  planning a change.
 - Read each applicable `AGENTS.md` from the root down to the files you work on.
   When adding a subproject, put its technology rules and check commands in its
   own `AGENTS.md`. Keep shared rules here.

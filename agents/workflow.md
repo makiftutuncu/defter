@@ -13,6 +13,18 @@ with their own acceptance criteria.
 
 Use GitHub milestones for release scope. Assign an issue to a version only
 when its scope is agreed. Leave unscheduled work without a milestone.
+Label user-facing work `product` and technical work `engineering`. Reuse
+existing labels where they fit.
+
+## Record architecture decisions
+
+Before implementation, check the [ADRs](../docs/adr/). For each agreed
+architecture decision, add a numbered Markdown file such as
+`0001-short-title.md`. Include its status, context, decision, and consequences.
+Keep feature requirements in the issue. Link related issues and ADRs as needed.
+
+If a decision changes, add a new ADR and link it to the old one. Mark the old
+record as superseded and link to its replacement. Preserve the original reasons.
 
 ## Keep the board current
 
@@ -40,3 +52,5 @@ If a board update fails, report it and state which change is still pending.
    writer reviews the text in context. Fix problems and repeat the affected checks.
 5. After verification, the technical writer writes or updates separate user docs
    for each feature. Keep plans and open questions in the issue.
+6. Check that the ADRs reflect any architecture changes. Report the results
+   to the user. Passing checks or review does not authorize a commit or push.
