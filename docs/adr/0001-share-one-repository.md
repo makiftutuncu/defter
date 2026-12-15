@@ -16,5 +16,5 @@ frontend using React and Tailwind CSS.
 ## Consequences
 
 Changes across apps can be reviewed together. Each subproject keeps its own
-build instructions and checks. The code sharing technology for native apps
-is still open.
+build instructions and checks. Later decisions cover [shared models](0005-share-domain-models-with-kmp.md)
+and [shared UI](0007-share-design-tokens-across-two-uis.md).

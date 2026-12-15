@@ -1,6 +1,7 @@
 # 0002. Define shared models and APIs with Tapik
 
-**Status** Accepted
+**Status** Superseded by [0005](0005-share-domain-models-with-kmp.md) and
+[0006](0006-keep-tapik-contracts-separate.md).
 
 ## Context
 

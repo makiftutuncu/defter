@@ -34,13 +34,15 @@ Keep all Defter apps in this [repository](https://github.com/makiftutuncu/defter
 
 ## Product and architecture
 
-- Use Kotlin as the main language. Build the web app first. Use only Kotlin for
-  the backend. Use TypeScript, React, and Tailwind CSS for the web frontend.
-- Native Android, iOS, and macOS apps come later. Share as much code as possible.
-  We have yet to decide whether to use Kotlin Multiplatform.
-- Use [Tapik](https://github.com/makiftutuncu/tapik) to define domain models
-  and APIs first. All apps must use the same definitions.
-- Keep the design system and user interface minimal.
+- Use Kotlin as the main language and for the entire backend. Build the web app first.
+- Share pure Kotlin domain models through [Kotlin Multiplatform](docs/adr/0005-share-domain-models-with-kmp.md).
+  In 0.1.0, build only the model library for Android, iOS, and macOS.
+- Define [API contracts](docs/adr/0006-keep-tapik-contracts-separate.md) with
+  Tapik on the JVM. Keep API models separate from the domain. Generate client
+  and server code from the same contracts where supported.
+- Follow [one minimal design system](docs/adr/0007-share-design-tokens-across-two-uis.md).
+  Use TypeScript, React, and Tailwind CSS on the web. Share a Compose
+  Multiplatform UI across Android, iOS, and macOS.
 
 ## Standards
 
