@@ -46,6 +46,9 @@ Keep all Defter apps in this [repository](https://github.com/makiftutuncu/defter
 
 ## Standards
 
+Use Gradle Kotlin DSL for Kotlin modules. Share common settings through
+[convention plugins](docs/adr/0013-share-kotlin-build-logic.md).
+
 Document rules for naming, formatting, linting, and other development tasks.
 Check these rules automatically. Use GitHub Actions for CI and CD.
 

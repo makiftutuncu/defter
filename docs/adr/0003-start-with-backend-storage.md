@@ -18,4 +18,5 @@ and Docker.
 
 Saving requires a reachable backend. The UI must distinguish a successful save
 from a failed request. Guest storage, offline editing, and sync remain future
-work. This decision leaves the database and hosting provider open.
+work. [ADR 0012](0012-use-postgresql-and-flyway.md) covers the database
+and migrations. The hosting provider is still open.
