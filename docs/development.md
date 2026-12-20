@@ -96,8 +96,13 @@ generated files from formatting and linting. Compile and test them.
 
 - [Issue 42](https://github.com/makiftutuncu/defter/issues/42) tracks
   [running the same checks in CI](adr/0018-run-the-same-checks-locally-and-in-ci.md).
-  Check contract coverage and run `make check` without changing source files.
+  GitHub Actions runs `make setup` and `make check` for pull requests targeting
+  `main` and manual runs. The current backend route test and web browser test
+  exercise the available Tapik operation, `GET /api/info`. Checks must not
+  change source files.
 - When storage is ready, run Flyway migrations against PostgreSQL in
-  Testcontainers. Check account isolation, restarts, and soft deletion.
-- Use Playwright Test for the [end-to-end flow](https://github.com/makiftutuncu/defter/issues/43).
-  Check both languages and the supported themes locally and in Docker.
+  Testcontainers. Check account isolation, restarts, and soft deletion. See
+  [issue 41](https://github.com/makiftutuncu/defter/issues/41).
+- When the [end-to-end flow](https://github.com/makiftutuncu/defter/issues/43)
+  is available, run it with Playwright locally and in Docker. Check both
+  languages and the supported themes.
