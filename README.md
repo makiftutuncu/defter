@@ -7,4 +7,6 @@ Read the [product vision](PRODUCT.md).
 
 The web app comes first. Native apps for Android, iOS, and macOS are planned.
 
+[Run Defter locally](docs/development.md#run-defter-locally).
+
 Licensed under the [MIT License](LICENSE).

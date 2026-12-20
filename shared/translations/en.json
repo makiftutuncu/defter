@@ -1,0 +1,6 @@
+{
+  "loading": "Loading app details…",
+  "version": "Version {{version}}",
+  "error": "Couldn’t load app details.",
+  "retry": "Try again"
+}

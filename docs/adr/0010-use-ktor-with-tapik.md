@@ -19,9 +19,9 @@ serialization annotations on API models and out of the shared domain.
 
 ## Consequences
 
-Build and test Ktor server support in Tapik first. Then verify it in Defter
-while the Tapik release proceeds. Plan Ktor client support next. The web
-app continues to use the TypeScript client.
+Tapik now provides both Ktor targets. See the
+[generation decision](0017-generate-ktor-and-fetch-from-tapik.md) for
+the server and web client used in Defter.
 
 Keep Ktor routing and request types out of the domain. Test the generated
 routes against the same examples as the API contract.

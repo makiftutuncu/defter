@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+}
+
+body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at center, var(--paper) 10%, transparent 65%),
+    radial-gradient(circle, color-mix(in srgb, var(--ink) 13%, transparent) 0.9px, transparent 1px);
+  background-size:
+    cover,
+    22px 22px;
+  background-position: center;
+}
+
+.version {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.version::before,
+.version::after {
+  content: "";
+  width: 2rem;
+  height: 2px;
+  background: var(--accent);
+}

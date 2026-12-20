@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <title>Defter</title>
+  <defs>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffdc72"/>
+      <stop offset="1" stop-color="#f2ad30"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#223934" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M37 24h91a5 5 0 0 1 5 5v111a6 6 0 0 1-6 6H37a13 13 0 0 1-13-13V37a13 13 0 0 1 13-13Z" fill="#326157"/>
+    <path d="M37 116h92v24H37a11 11 0 0 1 0-22" fill="#fffae9"/>
+    <path d="M39 132h83" stroke="#d4c8ab" stroke-width="2"/>
+    <path d="M92 124h16v31l-8-6-8 6Z" fill="#e77149" stroke-width="3"/>
+    <path d="M24 132V28a16 16 0 0 1 16-16h87a6 6 0 0 1 6 6v102H37a13 13 0 0 0-13 12Z" fill="url(#cover)"/>
+    <path d="M39 120V13" opacity=".45" stroke-width="2"/>
+    <path d="M114 14v104" stroke-width="8"/>
+    <rect x="54" y="38" width="46" height="32" rx="4" fill="#fffae9" stroke-width="3"/>
+    <path d="M64 50h26m-26 8h16" stroke-width="2.5"/>
+  </g>
+</svg>

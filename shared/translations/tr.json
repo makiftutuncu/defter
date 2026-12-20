@@ -1,0 +1,6 @@
+{
+  "loading": "Uygulama bilgileri yükleniyor…",
+  "version": "Sürüm {{version}}",
+  "error": "Uygulama bilgileri yüklenemedi.",
+  "retry": "Tekrar deneyin"
+}

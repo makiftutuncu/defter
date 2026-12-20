@@ -13,9 +13,11 @@ Keep all Defter apps in this [repository](https://github.com/makiftutuncu/defter
 ## Working principles
 
 - The main session acts as the [manager](agents/manager.md).
-- Do not commit or push by default. Only the user can approve these actions.
-  Approval applies only to the work and actions named. Permission to commit
-  does not include permission to push. This applies to every agent.
+- Only the user can approve a commit, push, pull request, or merge.
+  Each action needs its own explicit approval for the work in question.
+  This applies to every agent.
+- Keep every commit on `main` signed. Follow the
+  [signed fast-forward workflow](agents/workflow.md#work-with-git).
 - If anything is unclear or undecided, ask the user through the manager.
   Do not guess.
 - Work in small steps you can check. Keep things simple (KISS).
@@ -38,19 +40,24 @@ Keep all Defter apps in this [repository](https://github.com/makiftutuncu/defter
 - Share pure Kotlin domain models through [Kotlin Multiplatform](docs/adr/0005-share-domain-models-with-kmp.md).
   In 0.1.0, build only the model library for Android, iOS, and macOS.
 - Define [API contracts](docs/adr/0006-keep-tapik-contracts-separate.md) with
-  Tapik on the JVM. Keep API models separate from the domain. Generate client
-  and server code from the same contracts where supported.
+  Tapik on the JVM. Keep API models separate from the domain. Generate
+  [Ktor routes and a Fetch client](docs/adr/0017-generate-ktor-and-fetch-from-tapik.md)
+  from the same contracts.
 - Follow [one minimal design system](docs/adr/0007-share-design-tokens-across-two-uis.md).
-  Use TypeScript, React, and Tailwind CSS on the web. Share a Compose
-  Multiplatform UI across Android, iOS, and macOS.
+  Share [translations and tokens](docs/adr/0015-share-translations-and-ui-tokens.md).
+  Use TypeScript, React, and Tailwind CSS in the
+  [web app](docs/adr/0014-build-the-web-app-with-vite.md).
+  Share a Compose Multiplatform UI across Android, iOS, and macOS.
 
 ## Standards
 
 Use Gradle Kotlin DSL for Kotlin modules. Share common settings through
 [convention plugins](docs/adr/0013-share-kotlin-build-logic.md).
+Prefer built-in features for simple tasks. Add dependencies only when
+they solve a clear need.
 
-Document rules for naming, formatting, linting, and other development tasks.
-Check these rules automatically. Use GitHub Actions for CI and CD.
+Follow the [development standards](docs/development.md). Document and
+automate checks for each stack. Use GitHub Actions for CI. Plan CD later.
 
 Use Semantic Versioning. Keep `0.1.0` until the first release.
 Release and snapshot rules are still open.

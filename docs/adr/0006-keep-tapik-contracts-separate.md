@@ -1,6 +1,7 @@
 # 0006. Keep Tapik API contracts separate from the domain
 
-**Status** Accepted
+**Status** Accepted. [ADR 0017](0017-generate-ktor-and-fetch-from-tapik.md)
+supersedes the temporary OpenAPI generation step.
 
 ## Context
 

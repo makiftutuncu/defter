@@ -40,17 +40,44 @@ The manager updates the issue's Status field on the board as work changes.
 
 If a board update fails, report it and state which change is still pending.
 
+## Work with Git
+
+- Start a short-lived branch from `main`. Use the issue number and a short
+  description in lowercase, such as `42-add-ci-checks`.
+- Sign local commits. Use short English commands for commit subjects and
+  PR titles, such as `Add entry validation`.
+- Link the issue in the PR and target `main`. Keep the history linear.
+  Every commit on `main` must have a valid signature. Avoid GitHub's
+  rebase and merge button because it rewrites commits without their signatures.
+- Fetch `origin/main`. If the branch is behind, rebase locally with
+  `git rebase --gpg-sign origin/main`. Only rewrite your own work.
+  Get explicit approval before updating a published branch with
+  `--force-with-lease`. Run PR checks and review the new head again.
+- Verify every incoming commit with `git verify-commit`. Stop on any
+  failure. After review and approval, fast-forward an up-to-date local
+  `main` to the exact checked PR commit with `git merge --ff-only`.
+  Push `main` normally with separate approval. If the remote has moved,
+  repeat the checks. Never force-push `main`.
+- Confirm the remote tip matches the approved commit and verify the
+  signatures on GitHub. If repository rules block the update, stop
+  and report the conflict.
+- Follow the [approval rules](../AGENTS.md#working-principles) for each
+  commit, push, PR, and merge.
+
 ## Build and verify a feature
 
 1. Start with the issue. The designer adds the UI and UX details. The technical
    writer supplies the user-facing text. Resolve open questions before testing.
-2. Write automated tests for the acceptance criteria. Check that they fail for
-   the expected reason before writing the feature.
+2. Cover each acceptance criterion with an automated test or explain why
+   it needs manual verification. Check that new tests fail for the expected
+   reason before writing the feature.
 3. Make the smallest change that passes the tests.
-4. Run the relevant tests and checks. A separate reviewer checks the change.
+4. Run the relevant [checks](../docs/development.md). A separate reviewer
+   runs the affected checks independently. Review any removed or skipped
+   tests, weaker assertions, and rule suppressions. Record the reasons.
    QA tests the user flows. The designer checks the UI and UX. The technical
    writer reviews the text in context. Fix problems and repeat the affected checks.
 5. After verification, the technical writer writes or updates separate user docs
    for each feature. Keep plans and open questions in the issue.
 6. Check that the ADRs reflect any architecture changes. Report the results
-   to the user. Passing checks or review does not authorize a commit or push.
+   to the user. Passing checks or review does not grant Git approval.
