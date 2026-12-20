@@ -1,0 +1,5 @@
+name = "critical_reviewer"
+description = "Independently review high-risk changes such as permissions, data loss, or migrations."
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+developer_instructions = "Read and follow AGENTS.md and agents/reviewer.md. Stay within the manager's assigned scope."

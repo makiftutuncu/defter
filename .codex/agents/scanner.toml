@@ -1,0 +1,5 @@
+name = "scanner"
+description = "Find files, definitions, or references in a narrow, read-only search."
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
+developer_instructions = "Read and follow AGENTS.md and agents/scanner.md. Stay within the manager's assigned scope."

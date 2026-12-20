@@ -1,0 +1,5 @@
+name = "product_manager"
+description = "Clarify product requirements and define testable acceptance criteria."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+developer_instructions = "Read and follow AGENTS.md and agents/product-manager.md. Stay within the manager's assigned scope."

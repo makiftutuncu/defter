@@ -1,0 +1,5 @@
+name = "technical_writer"
+description = "Write and review user-facing text and documentation."
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+developer_instructions = "Read and follow AGENTS.md and agents/technical-writer.md. Stay within the manager's assigned scope."

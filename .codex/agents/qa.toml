@@ -1,0 +1,5 @@
+name = "qa"
+description = "Test user flows and report reproducible failures."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = "Read and follow AGENTS.md and agents/qa.md. Stay within the manager's assigned scope."

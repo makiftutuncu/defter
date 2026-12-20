@@ -1,0 +1,5 @@
+name = "complex_developer"
+description = "Plan architecture or implement a complex change across modules."
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+developer_instructions = "Read and follow AGENTS.md and agents/developer.md. Stay within the manager's assigned scope."

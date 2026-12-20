@@ -1,0 +1,5 @@
+name = "designer"
+description = "Plan and review UI, user flows, and the design system."
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+developer_instructions = "Read and follow AGENTS.md and agents/designer.md. Stay within the manager's assigned scope."

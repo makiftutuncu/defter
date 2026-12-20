@@ -1,0 +1,5 @@
+name = "developer"
+description = "Implement a well-defined change on one platform."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = "Read and follow AGENTS.md and agents/developer.md. Stay within the manager's assigned scope."
