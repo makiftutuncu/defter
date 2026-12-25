@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.5.0"
-tapik = "0.8.0"
+tapik = "0.10.0"
 ktor = "3.6.2"
 agp = "9.4.1"
 junit = "6.0.3"
@@ -12,7 +12,7 @@ typescript = "7.1.2"
 
 [libraries]
 tapik-bom = { module = "dev.akif:tapik-bom", version.ref = "tapik" }
-tapik-core = { module = "dev.akif:tapik-core" }
+tapik-core = { module = "dev.akif:tapik-core", version.ref = "tapik" }
 tapik-format-kotlinx = { module = "dev.akif:tapik-format-kotlinx" }
 tapik-target-ktor-server = { module = "dev.akif:tapik-target-ktor-server" }
 

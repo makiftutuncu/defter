@@ -15,6 +15,8 @@ domain and API models in the Tapik contract.
 Define API models and endpoints in a Kotlin/JVM contract module with Tapik.
 Map API data to the [shared domain](0005-share-domain-models-with-kmp.md)
 at the application boundary. Keep the two models free to evolve separately.
+Reuse shared domain value types for fields with the same rules. Keep their
+serializers and HTTP formats in the contract module.
 
 Use Tapik's server and client generators where they match the chosen stack.
 For the web, generate TypeScript API types and the HTTP client from Tapik's

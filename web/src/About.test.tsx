@@ -22,7 +22,7 @@ test("shows the name and version returned by the API", async () => {
   const screen = await renderAbout()
   await expect.element(screen.getByRole("heading", { name: "Defter Preview" })).toBeVisible()
   await expect.element(screen.getByText("Version 2.3.4")).toBeVisible()
-  expect(request).toHaveBeenCalledWith(`${location.origin}/api/info`, expect.objectContaining({ method: "GET" }))
+  expect(request).toHaveBeenCalledWith(`${location.origin}/api/v1/info`, expect.objectContaining({ method: "GET" }))
 })
 
 test("retries a failed request and shows the new version", async () => {

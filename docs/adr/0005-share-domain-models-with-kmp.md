@@ -1,6 +1,7 @@
 # 0005. Share domain models with Kotlin Multiplatform
 
-**Status** Accepted
+**Status** Accepted. [ADR 0023](0023-use-smart-constructors-for-domain-validation.md)
+allows Tapik's value types and outcomes in the domain.
 
 ## Context
 

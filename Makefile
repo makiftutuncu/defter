@@ -1,4 +1,4 @@
-WEB_SOURCES := :api:tapikGenerate :domain:jsNodeProductionLibraryDistribution
+WEB_MODELS := :domain:jsNodeProductionLibraryDistribution
 MODEL_CHECKS := :domain:jvmTest :domain:jsNodeTest :domain:testAndroidHostTest \
 	:domain:bundleAndroidMainAar :domain:compileKotlinIosArm64 \
 	:domain:compileKotlinIosSimulatorArm64 :domain:compileKotlinMacosArm64
@@ -25,10 +25,10 @@ backend:
 	./gradlew :backend:run
 
 web:
-	./gradlew $(WEB_SOURCES)
+	./gradlew :api:tapikGenerate $(WEB_MODELS)
 	npm --prefix web run dev
 
 web-check:
-	./gradlew checkWebVersion $(WEB_SOURCES)
+	./gradlew checkWebVersion :api:test $(WEB_MODELS)
 	npm --prefix web run check
 	npm --prefix web run build
