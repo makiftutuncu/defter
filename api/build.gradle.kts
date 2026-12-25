@@ -2,20 +2,31 @@ import dev.akif.tapik.plugin.gradle.Mode
 
 plugins {
     id("defter.jvm")
+    `java-library`
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.tapik)
 }
 
 dependencies {
-    implementation(platform(libs.tapik.bom))
+    api(project(":domain"))
 
-    implementation(libs.tapik.core)
+    api(platform(libs.tapik.bom))
+
+    api(libs.tapik.core)
     implementation(libs.tapik.format.kotlinx)
 }
+
+val fetchClientDirectory = rootProject.layout.projectDirectory.dir("web/src/generated/api")
 
 tapik {
     mode(Mode.SAME_PROJECT)
     typescriptFetch {
-        outputDirectory = rootProject.layout.projectDirectory.dir("web/src/generated/api")
+        outputDirectory = fetchClientDirectory
     }
+}
+
+tasks.test {
+    dependsOn("tapikGenerate")
+    inputs.dir(fetchClientDirectory).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("defter.fetchClientDirectory", fetchClientDirectory.asFile)
 }

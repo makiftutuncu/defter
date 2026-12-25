@@ -18,7 +18,7 @@ class ApplicationTest {
     fun returnsAppNameAndBuildVersion() = testApplication {
         application { module() }
 
-        val response = client.get("/api/info")
+        val response = client.get("/api/v1/info")
 
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals(ContentType.Application.Json, response.contentType()?.withoutParameters())
@@ -33,8 +33,8 @@ class ApplicationTest {
     fun rejectsUnsupportedResponseFormats() = testApplication {
         application { module() }
 
-        val response = client.get("/api/info") { accept(ContentType.Text.Plain) }
+        val response = client.get("/api/v1/info") { accept(ContentType.Text.Plain) }
 
-        assertEquals(HttpStatusCode.NotAcceptable, response.status)
+        assertProblem(response, HttpStatusCode.NotAcceptable)
     }
 }
