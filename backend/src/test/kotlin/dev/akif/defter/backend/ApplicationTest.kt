@@ -35,6 +35,6 @@ class ApplicationTest {
 
         val response = client.get("/api/info") { accept(ContentType.Text.Plain) }
 
-        assertEquals(HttpStatusCode.NotAcceptable, response.status)
+        assertProblem(response, HttpStatusCode.NotAcceptable)
     }
 }

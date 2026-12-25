@@ -9,5 +9,8 @@ data class AppInfoResponse(val name: String, val version: String)
 
 object Info : Api() {
     val get by get(root / "api" / "info")
-        .output(Status.Ok with jsonBody<AppInfoResponse>())
+        .summary("Get app information")
+        .description("Returns the name and build version of the running Defter application.")
+        .tag("Info")
+        .output((Status.Ok with jsonBody<AppInfoResponse>()).description("Application name and build version."))
 }

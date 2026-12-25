@@ -22,6 +22,7 @@ fun Application.module() {
     val info = AppInfo(name = "Defter", version = version)
     logger.info { "Starting ${info.name} ${info.version}" }
     routing {
+        install(ProblemResponses)
         infoRoutes(InfoHandler(info))
     }
 }

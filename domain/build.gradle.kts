@@ -25,6 +25,9 @@ kotlin {
     macosArm64()
 
     sourceSets {
+        commonMain.dependencies {
+            api(libs.tapik.value.types)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test.common)
         }
