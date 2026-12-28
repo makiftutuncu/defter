@@ -1,46 +1,5 @@
 # Development standards
 
-## Run Defter locally
-
-Install Make, a JDK, and Node.js with npm. The JDK and Node.js versions are
-defined in [`.tool-versions`](../.tool-versions). Run all commands from the
-repository root. The Gradle wrapper downloads Gradle on first use.
-
-1. Run `make setup` to install web dependencies and Chromium for browser tests.
-2. Run `make backend`. Look for `Starting Defter 0.1.0` in the logs.
-   Open `http://127.0.0.1:8080/api/v1/info` and check for
-   `{"name":"Defter","version":"0.1.0"}`. Leave the server running.
-3. In a second terminal, run `make web`. This generates the Fetch client and
-   builds the Kotlin/JS models before starting Vite.
-4. Open the URL Vite prints. Both `/` and `/about` show the app name and
-   version from the server. Refresh `/about` to check direct navigation.
-
-Defter uses the first language in your browser preferences that matches
-English or Turkish. If neither matches, it uses English.
-
-The `/api` prefix keeps backend routes separate from web app routes.
-Vite forwards these paths to the backend unchanged, including the prefix.
-
-## Check changes
-
-For the full build, use macOS on Apple silicon. Install Android SDK Platform
-36, Build Tools 36.0.0, and Platform Tools. Set `ANDROID_HOME` to the SDK
-directory or add `sdk.dir=/absolute/path/to/sdk` to `local.properties`
-at the repository root.
-
-After `make setup`, use the [Makefile](../Makefile) to run checks.
-
-- `make web-check` generates web sources, verifies that the Fetch client
-  exports every Tapik operation, checks formatting, lint, and types, runs
-  browser tests, and builds the web app.
-- `make check` also runs ktlint, builds and tests the backend, and runs
-  model tests on the JVM, Node.js, and the Android host. It builds the
-  Android, iOS, and macOS model libraries and checks their output files.
-- `make format` applies local formatting and lint fixes. Review the changes.
-
-Keep module commands in each subproject's `AGENTS.md`. Follow the
-[Git workflow](../agents/workflow.md#work-with-git).
-
 ## Versions and dependencies
 
 Set the Defter version in [`gradle.properties`](../gradle.properties).
@@ -72,6 +31,8 @@ newline. Aim for 120 columns in source files.
 | Indentation | 4 spaces | 2 spaces |
 
 Use ktlint with the [official Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html).
+For all Kotlin functions with expression bodies, start the expression on the
+line after `=`.
 Allow wildcard imports.
 Accept code with or without trailing commas at declarations and call sites.
 Prefer name-based destructuring when the Kotlin compiler and ktlint support it.
@@ -94,16 +55,8 @@ generated files from formatting and linting. Compile and test them.
   React components. Exercise controls through user actions.
 - Keep coverage reporting and percentage thresholds out of the first release.
 
-## Planned checks
+## CI
 
-- [Issue 42](https://github.com/makiftutuncu/defter/issues/42) tracks
-  [running the same checks in CI](adr/0018-run-the-same-checks-locally-and-in-ci.md).
-  GitHub Actions runs `make setup` and `make check` for pull requests targeting
-  `main` and manual runs. Backend and browser tests exercise the generated
-  Tapik routes and Fetch client. Checks must not change source files.
-- When storage is ready, run Flyway migrations against PostgreSQL in
-  Testcontainers. Check account isolation, restarts, and soft deletion. See
-  [issue 41](https://github.com/makiftutuncu/defter/issues/41).
-- When the [end-to-end flow](https://github.com/makiftutuncu/defter/issues/43)
-  is available, run it with Playwright locally and in Docker. Check both
-  languages and the supported themes.
+Run the [same checks locally and in CI](adr/0018-run-the-same-checks-locally-and-in-ci.md).
+GitHub Actions runs the checks for pull requests targeting `main` and on manual
+runs. Checks must leave source files unchanged.

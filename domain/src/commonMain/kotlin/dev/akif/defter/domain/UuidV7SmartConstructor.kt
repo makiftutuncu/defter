@@ -17,5 +17,6 @@ abstract class UuidV7SmartConstructor<out Self : ValueType<Uuid, Self>>(private 
             }
         }
     ) {
-    fun random(): Self = constructor(Uuid.generateV7())
+    fun random(): Self =
+        constructor(Uuid.generateV7())
 }

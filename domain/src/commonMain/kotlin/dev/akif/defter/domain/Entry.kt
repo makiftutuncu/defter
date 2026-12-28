@@ -35,6 +35,7 @@ data class Entry private constructor(
             status: EntryStatus,
             createdAt: Instant,
             updatedAt: Instant
-        ): Outcome<Entry> = of(Entry(id, title, body, status, createdAt, updatedAt))
+        ): Outcome<Entry> =
+            of(Entry(id, title, body, status, createdAt, updatedAt))
     }
 }

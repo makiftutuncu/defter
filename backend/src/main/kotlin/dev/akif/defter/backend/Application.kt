@@ -1,32 +1,55 @@
 package dev.akif.defter.backend
 
-import dev.akif.defter.api.AppInfoResponse
-import dev.akif.defter.backend.generated.info.GetResponse
-import dev.akif.defter.backend.generated.info.InfoServer
 import dev.akif.defter.backend.generated.info.infoRoutes
+import dev.akif.defter.backend.generated.sessions.sessionsRoutes
+import dev.akif.defter.backend.session.*
+import dev.akif.defter.backend.storage.PostgresDatabase
+import dev.akif.defter.backend.storage.PostgresSessionStore
 import dev.akif.defter.domain.AppInfo
 import io.github.oshai.kotlinlogging.KotlinLogging
-import io.ktor.server.application.Application
-import io.ktor.server.engine.embeddedServer
-import io.ktor.server.netty.Netty
-import io.ktor.server.routing.routing
+import io.ktor.events.*
+import io.ktor.server.application.*
+import io.ktor.server.config.*
+import io.ktor.server.routing.*
+import kotlinx.coroutines.withContext
+import java.time.Clock
 
 private val logger = KotlinLogging.logger {}
 
-fun main() {
-    embeddedServer(Netty, host = "127.0.0.1", port = 8080, module = Application::module).start(wait = true)
-}
+fun Application.configureDefter() {
+    val (database, sessions) = environment.config.config("defter").getAs<DefterConfiguration>()
 
-fun Application.module() {
+    val clock = Clock.systemUTC()
+
     val version = checkNotNull(InfoHandler::class.java.getResource("/defter-version.txt")).readText().trim()
     val info = AppInfo(name = "Defter", version = version)
-    logger.info { "Starting ${info.name} ${info.version}" }
+
+    val postgres = requireNotNull(PostgresDatabase.open(database)?.closeOnApplicationStopped(monitor)) {
+        "PostgreSQL startup failed."
+    }
+
+    val sessionStore = PostgresSessionStore(postgres, sessions.idleSeconds, clock)
+    val sessionService = SessionService(sessionStore)
+
+    intercept(ApplicationCallPipeline.Plugins) {
+        withContext(BrowserSessionRequest(call, sessionService, sessions)) {
+            proceed()
+        }
+    }
+
     routing {
         install(ProblemResponses)
         infoRoutes(InfoHandler(info))
+        createChild(SessionResponseRoute).apply {
+            install(SessionCacheControl)
+            sessionsRoutes(SessionHandler)
+        }
     }
+
+    logger.info { "Starting ${info.name} ${info.version}" }
 }
 
-private class InfoHandler(private val info: AppInfo) : InfoServer {
-    override suspend fun get(): GetResponse = GetResponse.Ok(AppInfoResponse(info.name, info.version))
+private fun <T : AutoCloseable> T.closeOnApplicationStopped(monitor: Events): T {
+    monitor.subscribe(ApplicationStopped) { this@closeOnApplicationStopped.close() }
+    return this
 }

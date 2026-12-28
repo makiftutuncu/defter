@@ -19,3 +19,6 @@ val problemBody = jsonBody<Problem>(mediaType = MediaType.ProblemJson)
 
 internal val authenticationRequired = (Status.Unauthorized with problemBody)
     .description("A signed-in account is required.")
+
+internal val internalError = (Status.InternalServerError with problemBody)
+    .description("The server could not complete the request.")

@@ -5,9 +5,22 @@ import java.nio.file.Path
 import java.util.ServiceLoader
 import kotlin.io.path.readText
 import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FetchClientTest {
+    @Test
+    fun exposesSessionOperationsWithoutBrowserManagedHeaders() {
+        val generated = Path.of(System.getProperty("defter.fetchClientDirectory"))
+        assertContains(generated.resolve("index.ts").readText(), "FetchSessionsClient")
+        val sessions = generated.resolve("sessions.ts").readText()
+        assertContains(sessions, "Sessions.getCurrent")
+        assertContains(sessions, "Sessions.deleteCurrent")
+        assertFalse(sessions.contains("\"Cookie\"", ignoreCase = true))
+        assertFalse(sessions.contains("\"Set-Cookie\"", ignoreCase = true))
+    }
+
     @Test
     fun exportsEveryContractOperation() {
         val expectedOperations = ServiceLoader.load(ApiRegistry::class.java)

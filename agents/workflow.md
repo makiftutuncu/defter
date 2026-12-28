@@ -72,7 +72,7 @@ If a board update fails, report it and state which change is still pending.
    it needs manual verification. Check that new tests fail for the expected
    reason before writing the feature.
 3. Make the smallest change that passes the tests.
-4. Run the relevant [checks](../docs/development.md). A separate reviewer
+4. Run the relevant [checks](../docs/local-development.md#run-checks). A separate reviewer
    runs the affected checks independently. Review any removed or skipped
    tests, weaker assertions, and rule suppressions. Record the reasons.
    QA tests the user flows. The designer checks the UI and UX. The technical

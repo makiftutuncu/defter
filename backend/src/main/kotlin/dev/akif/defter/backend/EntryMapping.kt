@@ -15,15 +15,18 @@ internal fun EntryRequest.toDomain(
     status: EntryStatus,
     createdAt: Instant,
     updatedAt: Instant
-): Outcome<Entry> = Entry.of(id, title, body, status, createdAt, updatedAt)
+): Outcome<Entry> =
+    Entry.of(id, title, body, status, createdAt, updatedAt)
 
-internal fun Entry.toResponse(): EntryResponse = EntryResponse(
-    id = id,
-    title = title,
-    body = body,
-    status = status,
-    createdAt = createdAt,
-    updatedAt = updatedAt
-)
+internal fun Entry.toResponse(): EntryResponse =
+    EntryResponse(
+        id = id,
+        title = title,
+        body = body,
+        status = status,
+        createdAt = createdAt,
+        updatedAt = updatedAt
+    )
 
-internal fun Notebook.toResponse(): NotebookResponse = NotebookResponse(id, createdAt, updatedAt)
+internal fun Notebook.toResponse(): NotebookResponse =
+    NotebookResponse(id, createdAt, updatedAt)

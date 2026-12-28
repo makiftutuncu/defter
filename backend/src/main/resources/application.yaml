@@ -1,0 +1,18 @@
+ktor:
+  deployment:
+    host: 127.0.0.1
+    port: 8080
+  application:
+    modules:
+      - dev.akif.defter.backend.ApplicationKt.configureDefter
+
+defter:
+  database:
+    jdbcUrl: "${DEFTER_DATABASE_URL:jdbc:postgresql://127.0.0.1:5432/defter-db}"
+    username: "${DEFTER_DATABASE_USER:defter-user}"
+    password: "${DEFTER_DATABASE_PASSWORD:defter-password}"
+    maximumPoolSize: 10
+  sessions:
+    browserOrigin: "${DEFTER_BROWSER_ORIGIN:http://localhost:5173}"
+    idleSeconds: "${DEFTER_SESSION_IDLE_SECONDS:604800}"
+    cookieName: "${DEFTER_SESSION_COOKIE_NAME:defter-session}"
