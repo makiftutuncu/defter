@@ -66,6 +66,9 @@ If a board update fails, report it and state which change is still pending.
 
 ## Build and verify a feature
 
+Run the repository's Gradle wrapper, Make targets, and npm scripts from the
+documented developer setup. Use the installed SDKs and project dependencies.
+
 1. Start with the issue. The designer adds the UI and UX details. The technical
    writer supplies the user-facing text. Resolve open questions before testing.
 2. Cover each acceptance criterion with an automated test or explain why

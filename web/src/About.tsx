@@ -1,15 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
-import { requireSuccessfulResponse } from "./apiResponse"
-import { FetchInfoClient } from "./generated/api"
-import { AppInfo } from "./generated/domain"
-
-const client = new FetchInfoClient({ baseUrl: location.origin })
-
-const getAppInfo = async (signal: AbortSignal) => {
-  const { body } = requireSuccessfulResponse(await client.get({ signal }))
-  return new AppInfo(body.name, body.version)
-}
+import { getAppInfo } from "./appInfoApi"
 
 export const About = () => {
   const { t } = useTranslation()

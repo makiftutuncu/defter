@@ -1,5 +1,10 @@
 CREATE TABLE accounts (
-    id UUID PRIMARY KEY
+    id UUID PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    username VARCHAR(32) NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL
 );
 
 CREATE TABLE sessions (

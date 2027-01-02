@@ -2,6 +2,8 @@ package dev.akif.defter.backend
 
 import dev.akif.defter.api.EntryListResponse
 import dev.akif.defter.api.EntryRequest
+import dev.akif.defter.api.EntryResponse
+import dev.akif.defter.api.NotebookResponse
 import dev.akif.defter.api.Problem
 import dev.akif.defter.api.entryLocation
 import dev.akif.defter.backend.generated.entries.*
@@ -207,7 +209,9 @@ class NotebookRoutesTest {
                 notebooksRoutes(
                     object : NotebooksServer {
                         override suspend fun getDefault(): GetDefaultResponse =
-                            account?.let { GetDefaultResponse.Ok(it.notebook.toResponse()) }
+                            account?.notebook?.let {
+                                GetDefaultResponse.Ok(NotebookResponse(it.id, it.createdAt, it.updatedAt))
+                            }
                                 ?: GetDefaultResponse.Unauthorized(unauthorized)
                     }
                 )
@@ -226,7 +230,16 @@ class NotebookRoutesTest {
             if (belongsToAnotherAccount(notebookId)) return CreateResponse.Forbidden(forbidden)
             if (account.notebook.id != notebookId) return CreateResponse.NotFound(notFound)
             val now = start + writes.seconds
-            val entry = when (val result = body.toDomain(entryId(nextId), EntryStatus.ACTIVE, now, now)) {
+            val entry = when (
+                val result = Entry.of(
+                    entryId(nextId),
+                    body.title,
+                    body.body,
+                    EntryStatus.ACTIVE,
+                    now,
+                    now
+                )
+            ) {
                 is Outcome.Success -> result.value
                 is Outcome.Failure -> return CreateResponse.UnprocessableContent(invalidEntry(result))
             }
@@ -258,7 +271,16 @@ class NotebookRoutesTest {
             if (belongsToAnotherAccount(notebookId)) return UpdateResponse.Forbidden(forbidden)
             val entry = findOwnedEntry(notebookId, entryId) ?: return UpdateResponse.NotFound(notFound)
             val now = start + writes.seconds
-            val updated = when (val result = body.toDomain(entry.id, entry.status, entry.createdAt, now)) {
+            val updated = when (
+                val result = Entry.of(
+                    entry.id,
+                    body.title,
+                    body.body,
+                    entry.status,
+                    entry.createdAt,
+                    now
+                )
+            ) {
                 is Outcome.Success -> result.value
                 is Outcome.Failure -> return UpdateResponse.UnprocessableContent(invalidEntry(result))
             }
@@ -280,6 +302,9 @@ class NotebookRoutesTest {
 
         private fun findOwnedEntry(notebookId: NotebookId, id: EntryId): Entry? =
             entries[id]?.takeIf { it.account == account && it.account.notebook.id == notebookId }?.entry
+
+        private fun Entry.toResponse(): EntryResponse =
+            EntryResponse(id, title, body, status, createdAt, updatedAt)
     }
 
     private enum class Account(val notebook: Notebook) {

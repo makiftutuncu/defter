@@ -46,9 +46,19 @@ API. Ktor reads the database and session settings from YAML. Validate both
 before starting backend components. The bundled YAML matches the loopback
 Compose configuration and sets the cookie name to `defter-session`. Set
 `Secure` over HTTPS. Local loopback development is the exception.
-Verify the configured browser origin for state-changing requests, including
-account and session routes and requests through the Vite proxy. Ktor handles
-`Cookie` and `Set-Cookie` outside the generated Fetch contract. Set
+
+Check the browser origin across the application before routing or reading
+the request body. Allow `GET`, `HEAD`, and `OPTIONS` without this check.
+Every other method requires exactly one `Origin` header matching the configured
+browser origin. Ignore `Referer`, `Host`, and forwarded headers for this check.
+Reject failed origin checks with a `400 Bad Request` Problem Details response
+and `Cache-Control: no-store`. Use `403 Forbidden` for permission failures.
+
+The Vite proxy keeps the web app and API on the same origin in development.
+CSRF protection checks incoming requests. Leave CORS disabled so other
+origins cannot read API responses in the browser.
+
+Ktor handles `Cookie` and `Set-Cookie` outside the generated Fetch contract. Set
 `Cache-Control: no-store` on session routes. A route with a response body
 handles its own response negotiation before changing the session.
 

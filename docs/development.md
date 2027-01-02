@@ -33,6 +33,9 @@ newline. Aim for 120 columns in source files.
 Use ktlint with the [official Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html).
 For all Kotlin functions with expression bodies, start the expression on the
 line after `=`.
+Use multi-dollar interpolation when a Kotlin string template contains literal
+dollar signs. Choose a prefix such as `$$` and use the same number of dollar
+signs to start an interpolation.
 Allow wildcard imports.
 Accept code with or without trailing commas at declarations and call sites.
 Prefer name-based destructuring when the Kotlin compiler and ktlint support it.

@@ -20,7 +20,9 @@ object Sessions : Api() {
         .description("Ends the current browser session and clears its cookie, even if the session has already ended.")
         .tag("Sessions")
         .output((Status.NoContent with noBody).description("The browser is signed out. There is no response body."))
-        .output((Status.BadRequest with problemBody).description("The request contains multiple session cookies."))
-        .output((Status.Forbidden with problemBody).description("The request did not come from the trusted origin."))
+        .output(
+            (Status.BadRequest with problemBody)
+                .description("The request origin is invalid or the request contains multiple session cookies.")
+        )
         .output(internalError)
 }

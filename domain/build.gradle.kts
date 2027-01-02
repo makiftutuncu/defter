@@ -24,7 +24,14 @@ kotlin {
     iosSimulatorArm64()
     macosArm64()
 
+    applyDefaultHierarchyTemplate()
     sourceSets {
+        val jvmAndAndroidMain = register("jvmAndAndroidMain") {
+            dependsOn(commonMain.get())
+        }
+        jvmMain { dependsOn(jvmAndAndroidMain.get()) }
+        named("androidMain") { dependsOn(jvmAndAndroidMain.get()) }
+
         commonMain.dependencies {
             api(libs.tapik.core)
         }

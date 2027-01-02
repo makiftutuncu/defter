@@ -1,7 +1,5 @@
 package dev.akif.defter.backend
 
-import io.ktor.http.HttpHeaders
-import io.ktor.server.application.ApplicationCall
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import java.net.URI
@@ -12,8 +10,10 @@ data class DefterConfiguration(val database: Database, val sessions: Sessions) {
     @Serializable
     data class Database(val jdbcUrl: String, val username: String, val password: String, val maximumPoolSize: Int) {
         init {
+            val parameters = jdbcUrl.substringAfter('?', "").split('&')
             require(
                 jdbcUrl.startsWith("jdbc:postgresql:") &&
+                    parameters.none { it.substringBefore('=') in setOf("user", "password") } &&
                     username.isNotBlank() &&
                     password.isNotBlank() &&
                     maximumPoolSize > 0
@@ -42,8 +42,8 @@ data class DefterConfiguration(val database: Database, val sessions: Sessions) {
             ) { "Invalid session configuration." }
         }
 
-        fun matchesBrowserOrigin(call: ApplicationCall): Boolean =
-            call.request.headers.getAll(HttpHeaders.Origin)?.singleOrNull() == normalizedBrowserOrigin
+        fun matchesBrowserOrigin(origin: String?): Boolean =
+            origin != null && origin == normalizedBrowserOrigin
 
         companion object {
             private val cookieNameFormat = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]+")

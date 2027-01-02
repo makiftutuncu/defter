@@ -17,10 +17,10 @@ class SessionServiceTest {
     private val accountId = AccountId.random()
 
     @Test
-    fun issuesIndependentTokensAndStoresOnlyTheirDigests() =
+    fun looksUpIndependentTokensByTheirDigests() =
         runBlocking {
-            val firstToken = assertNotNull(sessions.issue(accountId))
-            val secondToken = assertNotNull(sessions.issue(accountId))
+            val firstToken = assertNotNull(store.issueToken(accountId))
+            val secondToken = assertNotNull(store.issueToken(accountId))
 
             assertTrue(firstToken.matches(Regex("[A-Za-z0-9_-]{43}")))
             assertNotEquals(firstToken, secondToken)
@@ -34,8 +34,8 @@ class SessionServiceTest {
     @Test
     fun rejectsMalformedTokensAndRevokesOnlyTheCurrentSession() =
         runBlocking {
-            val firstToken = assertNotNull(sessions.issue(accountId))
-            val secondToken = assertNotNull(sessions.issue(accountId))
+            val firstToken = assertNotNull(store.issueToken(accountId))
+            val secondToken = assertNotNull(store.issueToken(accountId))
 
             assertEquals(SessionLookup.Inactive, sessions.renew("malformed"))
             assertNull(store.lastRenew)
@@ -49,12 +49,11 @@ class SessionServiceTest {
         }
 
     @Test
-    fun reportsAnErrorWithoutIssuingOrRevokingAToken() =
+    fun reportsAnErrorWhenRenewalAndRevocationFail() =
         runBlocking {
-            val token = assertNotNull(sessions.issue(accountId))
+            val token = assertNotNull(store.issueToken(accountId))
             store.available = false
 
-            assertNull(sessions.issue(accountId))
             assertEquals(SessionLookup.Error, sessions.renew(token))
             assertFalse(sessions.revoke(token))
             assertEquals(1, store.accounts.size)

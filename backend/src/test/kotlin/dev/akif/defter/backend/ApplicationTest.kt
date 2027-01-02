@@ -37,7 +37,7 @@ class ApplicationTest {
             "defter.sessions.idleSeconds" to "0",
             "defter.sessions.idleSeconds" to "2147483648",
             "defter.sessions.cookieName" to "one=two",
-            "defter.sessions.cookieName" to "\$session",
+            "defter.sessions.cookieName" to $$"$session",
             "defter.sessions.cookieName" to "__Host-session",
             "defter.sessions.cookieName" to "__Secure-session",
             "defter.sessions.cookieName" to "__Http-session"
@@ -50,10 +50,16 @@ class ApplicationTest {
 
     @Test
     fun validatesDatabaseSettingsBeforeConnecting() {
-        val failure = assertFailsWith<IllegalArgumentException> {
-            start(settings + ("defter.database.maximumPoolSize" to "0"))
+        val jdbcUrl = settings.getValue("defter.database.jdbcUrl")
+        val invalidSettings = listOf(
+            "defter.database.maximumPoolSize" to "0",
+            "defter.database.jdbcUrl" to "$jdbcUrl?password=test-password",
+            "defter.database.jdbcUrl" to "$jdbcUrl?sslmode=require&user=test-user"
+        )
+        for (setting in invalidSettings) {
+            val failure = assertFailsWith<IllegalArgumentException> { start(settings + setting) }
+            assertEquals("Invalid database configuration.", failure.message)
         }
-        assertEquals("Invalid database configuration.", failure.message)
     }
 
     private fun start(settings: Map<String, String>) =

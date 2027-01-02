@@ -3,6 +3,8 @@
 The bundled [application.yaml](../backend/src/main/resources/application.yaml)
 matches the local Compose service. Its database credentials are for local
 development.
+Put database credentials in the username and password settings. Keep the
+JDBC URL free of credentials.
 
 | YAML key | Environment variable | Default and units | When required |
 | --- | --- | --- | --- |

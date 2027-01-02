@@ -11,6 +11,7 @@ import dev.akif.defter.backend.generated.notebooks.GetDefaultResponse
 import dev.akif.defter.backend.generated.notebooks.NotebooksServer
 import dev.akif.defter.backend.generated.notebooks.notebooksRoutes
 import dev.akif.defter.backend.generated.sessions.sessionsRoutes
+import dev.akif.defter.backend.installCsrfProtection
 import dev.akif.defter.domain.AccountId
 import dev.akif.defter.domain.AppInfo
 import dev.akif.defter.domain.NotebookId
@@ -66,7 +67,7 @@ class SessionRoutesTest {
     fun leavesPublicInfoIndependentOfTheSession() =
         testApplication {
             mount()
-            val token = assertNotNull(service.issue(account))
+            val token = assertNotNull(store.issueToken(account))
             val info = client.get("/api/v1/info") { cookie(NAME, token) }
             assertEquals(HttpStatusCode.OK, info.status)
             assertNull(info.headers[HttpHeaders.SetCookie])
@@ -78,7 +79,7 @@ class SessionRoutesTest {
     fun rejectsMissingMalformedAmbiguousAndUnknownCredentials() =
         testApplication {
             mount()
-            val token = assertNotNull(service.issue(account))
+            val token = assertNotNull(store.issueToken(account))
             for (cookies in listOf(null, "$NAME=%", "$NAME=${"a".repeat(43)}", "$NAME=$token; $NAME=$token")) {
                 val response = client.get(CURRENT) {
                     if (cookies != null) header(HttpHeaders.Cookie, cookies)
@@ -94,8 +95,8 @@ class SessionRoutesTest {
     fun revokesOnlyTheCurrentSessionAndAlwaysExpiresItsCookie() =
         testApplication {
             mount()
-            val token = assertNotNull(service.issue(account))
-            val other = assertNotNull(service.issue(account))
+            val token = assertNotNull(store.issueToken(account))
+            val other = assertNotNull(store.issueToken(account))
             for (current in listOf(token, token, "malformed", null)) {
                 val logout = client.delete(CURRENT) {
                     header(HttpHeaders.Origin, ORIGIN)
@@ -112,15 +113,15 @@ class SessionRoutesTest {
     fun rejectsDuplicateSessionCookiesOnSignOutWithoutChangingEitherSession() =
         testApplication {
             mount()
-            val first = assertNotNull(service.issue(account))
-            val second = assertNotNull(service.issue(AccountId.random()))
+            val first = assertNotNull(store.issueToken(account))
+            val second = assertNotNull(store.issueToken(AccountId.random()))
             for (duplicate in listOf(first, second)) {
                 for (origin in listOf(ORIGIN, "https://evil.test")) {
                     val logout = client.delete(CURRENT) {
                         header(HttpHeaders.Origin, origin)
                         header(HttpHeaders.Cookie, "$NAME=$first; $NAME=$duplicate")
                     }
-                    assertProblem(logout, if (origin == ORIGIN) HttpStatusCode.BadRequest else HttpStatusCode.Forbidden)
+                    assertProblem(logout, HttpStatusCode.BadRequest)
                     assertNull(logout.headers[HttpHeaders.SetCookie])
                     assertEquals("no-store", logout.headers[HttpHeaders.CacheControl])
                     assertEmpty(client.get(CURRENT) { cookie(NAME, first) })
@@ -133,7 +134,7 @@ class SessionRoutesTest {
     fun refusesToCreateOrRevokeSessionsWithoutOneExactOrigin() =
         testApplication {
             mount()
-            val token = assertNotNull(service.issue(account))
+            val token = assertNotNull(store.issueToken(account))
             for (origins in listOf(
                 emptyList(),
                 listOf("null"),
@@ -150,11 +151,12 @@ class SessionRoutesTest {
                     header("X-Forwarded-Proto", "https")
                 }
                 val logout = client.delete(CURRENT, request)
-                assertProblem(logout, HttpStatusCode.Forbidden)
+                assertProblem(logout, HttpStatusCode.BadRequest)
                 assertEquals("no-store", logout.headers[HttpHeaders.CacheControl])
                 assertNull(logout.headers[HttpHeaders.SetCookie])
                 val issue = client.post(ISSUE, request)
-                assertEquals(HttpStatusCode.Forbidden, issue.status)
+                assertProblem(issue, HttpStatusCode.BadRequest)
+                assertEquals(listOf("no-store"), issue.headers.getAll(HttpHeaders.CacheControl))
                 assertNull(issue.headers[HttpHeaders.SetCookie])
                 assertEquals(1, store.accounts.size)
                 assertEmpty(client.get(CURRENT) { cookie(NAME, token) })
@@ -194,7 +196,7 @@ class SessionRoutesTest {
     fun checksNegotiationBeforeRenewingAndRejectsRevokedSessions() =
         testApplication {
             mount()
-            val token = assertNotNull(service.issue(account))
+            val token = assertNotNull(store.issueToken(account))
             val unacceptable = client.get(NOTEBOOK) {
                 cookie(NAME, token)
                 accept(ContentType.Text.Plain)
@@ -212,8 +214,8 @@ class SessionRoutesTest {
     fun negotiatesTheProblemForInvalidSessionsWithoutRenewingAnySession() =
         testApplication {
             mount()
-            val active = assertNotNull(service.issue(account))
-            val revoked = assertNotNull(service.issue(account))
+            val active = assertNotNull(store.issueToken(account))
+            val revoked = assertNotNull(store.issueToken(account))
             assertTrue(service.revoke(revoked))
             for (token in listOf(null, "malformed", "a".repeat(43), revoked, active)) {
                 val response = client.get(NOTEBOOK) {
@@ -231,8 +233,8 @@ class SessionRoutesTest {
     fun keepsVerifiedAccountsAndRenewalCookiesSeparateAcrossSuspension() =
         testApplication {
             val other = AccountId.random()
-            val firstToken = assertNotNull(service.issue(account))
-            val secondToken = assertNotNull(service.issue(other))
+            val firstToken = assertNotNull(store.issueToken(account))
+            val secondToken = assertNotNull(store.issueToken(other))
             val entered = CompletableDeferred<Unit>()
             val release = CompletableDeferred<Unit>()
             Executors.newVirtualThreadPerTaskExecutor().asCoroutineDispatcher().use { dispatcher ->
@@ -285,9 +287,12 @@ class SessionRoutesTest {
     fun reportsAnInternalErrorWithoutChangingTheCookie() =
         testApplication {
             mount()
-            val token = assertNotNull(service.issue(account))
+            val token = assertNotNull(store.issueToken(account))
             store.available = false
 
+            val issue = client.post(ISSUE) { header(HttpHeaders.Origin, ORIGIN) }
+            assertEquals(HttpStatusCode.InternalServerError, issue.status)
+            assertNull(issue.headers[HttpHeaders.SetCookie])
             val probe = client.get(CURRENT) { cookie(NAME, token) }
             val logout = client.delete(CURRENT) {
                 header(HttpHeaders.Origin, ORIGIN)
@@ -311,8 +316,9 @@ class SessionRoutesTest {
         environment { config = MapApplicationConfig() }
         application {
             val sessions = DefterConfiguration.Sessions(origin, idleSeconds, cookieName)
+            installCsrfProtection(sessions)
             intercept(ApplicationCallPipeline.Plugins) {
-                val sessionRequest = BrowserSessionRequest(call, service, sessions)
+                val sessionRequest = BrowserSessionRequest(call, sessions)
                 withContext(TestCall(call) + sessionRequest) { proceed() }
             }
             routing {
@@ -320,14 +326,13 @@ class SessionRoutesTest {
                 infoRoutes(InfoHandler(AppInfo("Defter", "0.1.0")))
                 createChild(SessionResponseRoute).apply {
                     install(SessionCacheControl)
-                    sessionsRoutes(SessionHandler)
+                    sessionsRoutes(SessionHandler(service))
                     post(ISSUE) {
-                        val response = when (currentSessionRequest().start(account)) {
-                            StartSessionResult.STARTED -> HttpStatusCode.NoContent
-                            StartSessionResult.FORBIDDEN -> HttpStatusCode.Forbidden
-                            StartSessionResult.ERROR -> HttpStatusCode.InternalServerError
-                        }
-                        call.respond(response)
+                        val request = currentSessionRequest()
+                        val token = store.issueToken(account)
+                            ?: return@post call.respond(HttpStatusCode.InternalServerError)
+                        request.writeSessionCookie(token)
+                        call.respond(HttpStatusCode.NoContent)
                     }
                     notebooksRoutes(object : NotebooksServer {
                         override suspend fun getDefault(): GetDefaultResponse {
@@ -338,11 +343,14 @@ class SessionRoutesTest {
                             val accept = ktorAccept(call.request.headers)
                             val type = notebooksApi.getDefault.outputs._1.bodies._1.mediaType
                             val acceptable = selectResponseMediaType(accept, listOf(type)) != null
-                            val session = if (acceptable) request.renew() else request.findAccount()
+                            val token = request.sessionTokens().singleOrNull()
+                                ?: return GetDefaultResponse.Unauthorized(Problem("Unauthorized", 401))
+                            val session = if (acceptable) service.renew(token) else service.authenticate(token)
                             if (session !is SessionLookup.Active) {
                                 return GetDefaultResponse.Unauthorized(Problem("Unauthorized", 401))
                             }
                             if (!acceptable) ktorNotAcceptable(accept, "notebook")
+                            request.writeSessionCookie(token)
                             val time = Instant.fromEpochSeconds(0)
                             return GetDefaultResponse.Ok(
                                 NotebookResponse(NotebookId.orThrow(session.accountId.get), time, time)

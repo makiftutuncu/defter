@@ -9,14 +9,22 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.FlywayException
+import org.jetbrains.exposed.v1.core.CompositeSqlLogger
+import org.jetbrains.exposed.v1.core.DatabaseConfig
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.postgresql.ds.PGSimpleDataSource
 import java.util.concurrent.Executors
 
 internal class PostgresDatabase private constructor(private val pool: HikariDataSource) : AutoCloseable {
-    private val database = Database.connect(pool)
+    private val database = Database.connect(
+        pool,
+        databaseConfig = DatabaseConfig {
+            sqlLogger = CompositeSqlLogger()
+        }
+    )
     private val dispatcher = Executors.newVirtualThreadPerTaskExecutor().asCoroutineDispatcher()
 
     suspend fun <T> transaction(block: JdbcTransaction.() -> T): T =
@@ -38,21 +46,25 @@ internal class PostgresDatabase private constructor(private val pool: HikariData
         fun open(config: DefterConfiguration.Database): PostgresDatabase? =
             try {
                 connect(config)
-            } catch (_: FlywayException) {
-                logger.error { "PostgreSQL migrations failed" }
+            } catch (failure: FlywayException) {
+                logger.error(failure) { "PostgreSQL migrations failed" }
                 null
-            } catch (_: PoolInitializationException) {
-                logger.error { "Could not start the PostgreSQL connection pool" }
+            } catch (failure: PoolInitializationException) {
+                logger.error(failure) { "Could not start the PostgreSQL connection pool" }
                 null
             }
 
         private fun connect(config: DefterConfiguration.Database): PostgresDatabase {
-            // Flyway can need a second connection for its migration lock, even with a one-connection app pool.
-            Flyway.configure().dataSource(config.jdbcUrl, config.username, config.password).load().migrate()
-            val settings = HikariConfig().apply {
-                jdbcUrl = config.jdbcUrl
-                username = config.username
+            val source = PGSimpleDataSource().apply {
+                setURL(config.jdbcUrl)
+                user = config.username
                 password = config.password
+                logServerErrorDetail = false
+            }
+            // Flyway can need a second connection for its migration lock, even with a one-connection app pool.
+            Flyway.configure().dataSource(source).load().migrate()
+            val settings = HikariConfig().apply {
+                dataSource = source
                 maximumPoolSize = config.maximumPoolSize
             }
             val pool = HikariDataSource(settings)

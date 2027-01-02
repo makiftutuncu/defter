@@ -18,15 +18,17 @@ dependencies {
     implementation(libs.tapik.target.ktor.server)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.config.yaml)
+    implementation(libs.ktor.server.csrf)
     implementation(libs.kotlin.logging)
     implementation(libs.exposed.jdbc)
     implementation(libs.exposed.java.time)
     implementation(libs.flyway.core)
     implementation(libs.hikari)
+    implementation(libs.bouncycastle.provider)
+    implementation(libs.postgresql)
 
     runtimeOnly(libs.slf4j.simple)
     runtimeOnly(libs.flyway.postgresql)
-    runtimeOnly(libs.postgresql)
 
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.kotlinx.serialization.json)
