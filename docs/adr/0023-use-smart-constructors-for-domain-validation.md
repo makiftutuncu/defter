@@ -39,6 +39,11 @@ At the API boundary, use Tapik's `ValueTypeSerializer` for JSON fields and
 `refined` for URL paths. Both use the domain factory for validation and
 preserve the canonical hyphenated UUID wire format.
 
+When a route must check the request before validating input, decode the raw
+fields and refine them in the handler. Account registration checks the origin
+first, then refines the email, username, and password. The backend decides
+whether the registration is valid.
+
 ## Consequences
 
 The domain exposes Tapik's `Outcome` to Kotlin callers. The backend maps

@@ -9,6 +9,12 @@ kotlinx-serialization = "1.11.0"
 slf4j = "2.0.20"
 ktlint = "1.8.0"
 typescript = "7.1.2"
+exposed = "1.6.2"
+flyway = "13.15.0"
+hikari = "7.1.0"
+bouncycastle = "1.84"
+postgresql = "42.7.15"
+testcontainers = "2.0.5"
 
 [libraries]
 tapik-bom = { module = "dev.akif:tapik-bom", version.ref = "tapik" }
@@ -18,11 +24,22 @@ tapik-target-ktor-server = { module = "dev.akif:tapik-target-ktor-server" }
 
 ktor-bom = { module = "io.ktor:ktor-bom", version.ref = "ktor" }
 ktor-server-netty = { module = "io.ktor:ktor-server-netty-jvm" }
+ktor-server-config-yaml = { module = "io.ktor:ktor-server-config-yaml" }
+ktor-server-csrf = { module = "io.ktor:ktor-server-csrf" }
 ktor-server-test-host = { module = "io.ktor:ktor-server-test-host-jvm" }
 
 kotlin-logging = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+
+exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }
+exposed-java-time = { module = "org.jetbrains.exposed:exposed-java-time", version.ref = "exposed" }
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
+hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
+bouncycastle-provider = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
+postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
 
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine" }

@@ -36,9 +36,10 @@ data class EntryResponse(
 data class EntryListResponse(val entries: List<EntryResponse>)
 
 /** Returns the canonical path of an entry, as sent in the `Location` header. */
-fun entryLocation(notebookId: NotebookId, entryId: EntryId): String = Entries.read.uri.toString()
-    .replace("{${Entries.notebookId.name}}", Entries.notebookId.format.encode(notebookId))
-    .replace("{${Entries.entryId.name}}", Entries.entryId.format.encode(entryId))
+fun entryLocation(notebookId: NotebookId, entryId: EntryId): String =
+    Entries.read.uri.toString()
+        .replace("{${Entries.notebookId.name}}", Entries.notebookId.format.encode(notebookId))
+        .replace("{${Entries.entryId.name}}", Entries.entryId.format.encode(entryId))
 
 /** Active entries in one of the current account's notebooks. */
 object Entries : Api() {
